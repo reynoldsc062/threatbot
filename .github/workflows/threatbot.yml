@@ -1,0 +1,29 @@
+name: ThreatBot Daily Brief
+
+on:
+  schedule:
+    - cron: "0 13 * * *" # 9am EST / 8am CDT daily
+  workflow_dispatch: # allows manual trigger from GitHub
+
+jobs:
+  run-threatbot:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run ThreatBot
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+        run: python threatbot.py
